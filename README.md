@@ -1,4 +1,4 @@
-<p align="center"><img src="./assets/engineering-field.svg" width="100%" alt="Sudip Manna · Engineering portfolio · Machine learning and full-stack systems"></p>
+<p align="center"><a href="https://sudip-3d-portfolio.web.app/"><img src="./assets/engineering-field.svg" width="100%" alt="Sudip Manna · Engineering portfolio · Machine learning and full-stack systems"></a></p>
 
 <p align="center"><img width="85%" src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;size=21&amp;duration=3400&amp;pause=1200&amp;color=36BCF7&amp;center=true&amp;vCenter=true&amp;width=800&amp;lines=Reconstructing+thermal+satellite+frames;Mapping+traffic+hotspots+around+public+events;Building+interactive+3D+scenes+with+React" alt="Satellite frame interpolation, event traffic analysis and interactive 3D graphics"></p>
 
@@ -6,10 +6,19 @@
 
 ## About me
 
+Hi, I’m **Sudip Manna**, a B.Tech student in **Artificial Intelligence & Machine Learning** at the **Institute of Engineering & Management, Kolkata**. I started the program in 2024. I like building things people can investigate for themselves, whether that’s a road-delay map, a reconstructed satellite image or a 3D scene that changes with the light.
+
 - I work with thermal infrared imagery. In SatFlow, I compare two ways of filling the gap between satellite observations and measure what happens to edges.
 - I build geospatial tools that turn scattered measurements into patterns a person can inspect, from traffic hotspots to weather-station alerts.
 - I write the service layer behind applications, including order handling, database access and validation for a healthcare marketplace.
 - I also work on the visual side. My 3D portfolio uses a render loop to blend daylight, moonlight and fog as the scene changes.
+
+<details>
+<summary>My path into engineering</summary>
+
+I studied science at Taki House from 2022 to 2024 before starting my B.Tech. My programming repositories trace part of that journey, from [algorithm exercises in C](https://github.com/sudip-005/C_Programs) to [Python problem-solving](https://github.com/sudip-005/DSA). I use those same skills to break larger projects into pieces I can test, such as a frame interpolator or a geospatial clustering function.
+
+</details>
 
 ## Tech stack
 
@@ -90,7 +99,7 @@ Open a question on a public project card to explore an engineering decision and 
 <h3><a href="https://github.com/sudip-005/Portfolio">Portfolio</a></h3>
 <p>Blends sunlight, moonlight and fog across a Three.js scene with animated wildlife.</p>
 <p><img alt="Three.js" src="https://img.shields.io/badge/Three.js-15384e?style=flat"> <img alt="React Three Fiber" src="https://img.shields.io/badge/React%20Three%20Fiber-263452?style=flat"> <img alt="GSAP" src="https://img.shields.io/badge/GSAP-322c52?style=flat"></p>
-<a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/Scene.tsx">Inspect the render loop</a>
+<a href="https://sudip-3d-portfolio.web.app/">Enter the 3D portfolio</a> · <a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/Scene.tsx">Inspect the render loop</a>
 <details><summary>How does the scene change from daylight to moonlight?</summary>
 <p>The render loop blends ambient color and fog as the theme changes. Sun and moon lights each approach a target intensity, letting the transition unfold over several frames.</p>
 <a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/PortfolioUI.tsx">Inspect the scene controls</a>
@@ -114,13 +123,8 @@ The four cards use GitHub’s contribution calendar. The line counts commit cont
 
 ## Connect
 
-<!-- Replace each image wrapper with an anchor using your own destination:
-     LinkedIn: https://www.linkedin.com/in/YOUR_HANDLE/
-     Email: mailto:YOUR_EMAIL
-     Portfolio: https://YOUR_PORTFOLIO_DOMAIN/
-     Until configured, the badges remain unlinked. -->
-<p>
-  <img src="https://img.shields.io/badge/LinkedIn-15384e?style=for-the-badge" alt="LinkedIn">
-  <img src="https://img.shields.io/badge/Email-253452?style=for-the-badge" alt="Email">
-  <img src="https://img.shields.io/badge/Portfolio-322c52?style=for-the-badge" alt="Portfolio">
-</p>
+Want to compare an interpolation method, talk through a geospatial project, or ask how the 3D scene works? Email me at **[sudipmanna6506@gmail.com](mailto:sudipmanna6506@gmail.com)**.
+
+[![LinkedIn · Sudip Manna](https://img.shields.io/badge/LinkedIn-Sudip_Manna-185579?style=for-the-badge)](https://www.linkedin.com/in/sudip-manna-84599a274/) [![Open the 3D portfolio](https://img.shields.io/badge/Portfolio-Explore_in_3D-4d3c85?style=for-the-badge)](https://sudip-3d-portfolio.web.app/)
+
+In the portfolio, switch between day and night to watch the sunlight, fog and wildlife change. The sound control lets you hear the transition as well.
