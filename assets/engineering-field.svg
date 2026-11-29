@@ -1,15 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 320" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 320" width="1160" height="320" role="img" aria-labelledby="title desc">
 <title id="title">Sudip Manna — engineering portfolio</title><desc id="desc">A teal wireframe rises from an exploded stack of isometric sampling planes.</desc>
+<metadata>Wave geometry adapted from capsule-render (kyechan99).
+MIT License
+
+Copyright (c) 2020 Ye-Chan Kang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</metadata>
 <defs>
-<linearGradient id="bg" x2="1" y2=".5" gradientUnits="objectBoundingBox"><stop stop-color="#0e1724"/><stop offset="1" stop-color="#142d38"/></linearGradient>
-<linearGradient id="ink"><stop stop-color="#498fbe"/><stop offset=".5" stop-color="#afffea"/><stop offset="1" stop-color="#49d4bd"/></linearGradient>
+<linearGradient id="bg" x2="1" y2=".5" gradientUnits="objectBoundingBox"><stop stop-color="#0b1220"/><stop offset="1" stop-color="#104852"/></linearGradient>
+<linearGradient id="ink"><stop stop-color="#7c5cff"/><stop offset=".5" stop-color="#b8efff"/><stop offset="1" stop-color="#36BCF7"/></linearGradient>
 <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#7ba6ae" opacity=".24"/></pattern>
 </defs>
 <rect width="1160" height="320" rx="18" fill="url(#bg)"/><rect width="1160" height="320" rx="18" fill="url(#grid)"/>
 <g font-family="Consolas,monospace" font-size="15" fill="#88e8d2" letter-spacing="2"><path d="M46 59h26" stroke="#7df1d9" stroke-width="3"/><text x="86" y="64">ENGINEERING PORTFOLIO</text></g>
 <text x="42" y="166" font-family="Segoe UI,Arial,sans-serif" font-size="81" font-weight="700" letter-spacing="-4" fill="#f1faf9">Sudip Manna</text>
 <text x="47" y="211" font-family="Segoe UI,Arial,sans-serif" font-size="25" fill="#b5cbd1">Machine learning &amp; full-stack systems</text>
-<g fill="#78bbae" font-family="Consolas,monospace" font-size="15"><text x="47" y="282">github.com/sudip-005</text></g>
+<g fill="#78bbae" font-family="Consolas,monospace" font-size="15"><text x="47" y="282">COMPUTER VISION   /   DATA SYSTEMS</text></g>
 <g stroke="#54999c" fill="#173e48"><path d="M639 221l236-84 236 84-236 84z"/><path d="M639 211l236-84 236 84-236 84z" fill="#194852"/></g>
 <g fill="none" stroke="url(#ink)" stroke-width="1.25" stroke-linejoin="round"><polyline points="875.0,112.0 865.2,115.5 855.3,119.1 845.5,122.7 835.7,126.2 825.8,129.7 816.0,133.2 806.2,136.5 796.3,139.7 786.5,142.8 776.7,145.8 766.8,148.8 757.0,151.9 747.2,155.1 737.3,158.5 727.5,162.0 717.7,165.8 707.8,169.7 698.0,173.6 688.2,177.6 678.3,181.4 668.5,185.2 658.7,188.9 648.8,192.5 639.0,196.0"/>
 <polyline points="875.0,112.0 884.8,115.4 894.7,118.8 904.5,122.1 914.3,125.4 924.2,128.7 934.0,132.1 943.8,135.5 953.7,139.0 963.5,142.7 973.3,146.5 983.2,150.3 993.0,154.2 1002.8,157.8 1012.7,161.2 1022.5,164.5 1032.3,167.6 1042.2,170.8 1052.0,174.2 1061.8,177.8 1071.7,181.5 1081.5,185.1 1091.3,188.7 1101.2,192.3 1111.0,195.9"/>
@@ -62,4 +85,18 @@
 <polyline points="1111.0,195.9 1101.2,199.3 1091.3,202.8 1081.5,206.3 1071.7,209.8 1061.8,213.4 1052.0,217.0 1042.2,220.7 1032.3,224.3 1022.5,228.0 1012.7,231.5 1002.8,235.0 993.0,238.3 983.2,241.6 973.3,244.8 963.5,248.1 953.7,251.5 943.8,254.9 934.0,258.4 924.2,262.0 914.3,265.6 904.5,269.2 894.7,272.9 884.8,276.4 875.0,280.0"/>
 <polyline points="639.0,196.0 648.8,199.5 658.7,202.9 668.5,206.1 678.3,209.3 688.2,212.3 698.0,215.2 707.8,218.1 717.7,221.1 727.5,224.3 737.3,227.7 747.2,231.5 757.0,235.6 766.8,239.8 776.7,244.1 786.5,248.2 796.3,252.2 806.2,256.0 816.0,259.6 825.8,263.0 835.7,266.4 845.5,269.8 855.3,273.1 865.2,276.6 875.0,280.0"/></g>
 <path d="M742 82h40l27 32" fill="none" stroke="#90b7ba"/><text x="650" y="87" fill="#a9cecc" font-size="12" font-family="Consolas,monospace">FIELD / z(x,y)</text>
+<g transform="translate(0 324) scale(1.36 -.2)" aria-hidden="true">
+        <path d="M0 0L0 120Q213.5 160 427 130T854 155L854 0 Z" fill="url(#bg)" opacity="0.4">
+            <animate attributeName="d" dur="20s" repeatCount="indefinite" keyTimes="0;0.333;0.667;1"
+                calcMode="spline" keySplines="0.2 0 0.2 1;0.2 0 0.2 1;0.2 0 0.2 1" begin="0s"
+                values="M0 0L 0 120Q 213.5 160 427 130T 854 155L 854 0 Z;M0 0L 0 145Q 213.5 160 427 140T 854 130L 854 0 Z;M0 0L 0 165Q 213.5 135 427 165T 854 130L 854 0 Z;M0 0L 0 120Q 213.5 160 427 130T 854 155L 854 0 Z">
+            </animate>
+        </path>
+        <path d="M0 0L0 120Q213.5 160 427 130T854 155L854 0 Z" fill="url(#bg)" opacity="0.4">
+            <animate attributeName="d" dur="20s" repeatCount="indefinite" keyTimes="0;0.333;0.667;1"
+                calcMode="spline" keySplines="0.2 0 0.2 1;0.2 0 0.2 1;0.2 0 0.2 1" begin="-10s"
+                values="M0 0L 0 135Q 213.5 180 427 150T 854 160L 854 0 Z;M0 0L 0 150Q 213.5 120 427 120T 854 140L 854 0 Z;M0 0L 0 145Q 213.5 125 427 150T 854 165L 854 0 Z;M0 0L 0 135Q 213.5 180 427 150T 854 160L 854 0 Z">
+            </animate>
+        </path>
+    </g>
 </svg>
