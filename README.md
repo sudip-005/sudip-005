@@ -1,19 +1,35 @@
+<div align="center">
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0f172a,55:4338ca,100:0891b2&amp;height=125&amp;section=header">
+
 # Sudip Manna
 
-I’m an engineering student in India building machine learning projects, web applications, and tools for working with image and geospatial data.
+**Engineering student · Machine learning · Full-stack development**
 
-[Interactive 3D portfolio](https://sudip-3d-portfolio.web.app/) · [GitHub repositories](https://github.com/sudip-005?tab=repositories) · [Email](mailto:sudipmanna6506@gmail.com)
+I build software for working with satellite imagery, traffic data, and healthcare workflows.
+
+<a href="https://sudip-3d-portfolio.web.app/"><img alt="Launch 3D portfolio" src="https://img.shields.io/badge/Launch%203D%20portfolio-4338CA?style=for-the-badge&amp;logo=threedotjs&amp;logoColor=white"></a>
+<a href="https://github.com/sudip-005?tab=repositories"><img alt="Browse repositories" src="https://img.shields.io/badge/Browse%20repositories-24292F?style=for-the-badge&amp;logo=github&amp;logoColor=white"></a>
+<a href="mailto:sudipmanna6506@gmail.com"><img alt="Email me" src="https://img.shields.io/badge/Email%20me-0E7490?style=for-the-badge&amp;logo=gmail&amp;logoColor=white"></a>
+
+[Featured projects](#featured-projects) · [Project library](#project-library) · [Tech stack](#tech-stack)
+
+</div>
 
 ## Featured projects
 
-| Project | What it does |
-| --- | --- |
-| [SatFlow-Interp](https://github.com/sudip-005/PS12) | Generates intermediate frames for thermal infrared satellite imagery and compares optical-flow and linear interpolation baselines. |
-| [Plant Disease Detection](https://github.com/sudip-005/Plant-Disease-Detection-CNN-and-YOLO-) | Combines a binary CNN classifier with YOLOv8n to classify plant health and detect disease in images. |
-| [EventPulse AI](https://github.com/sudip-005/EventPulse-AI) | Uses traffic forecasting, geospatial clustering, and interactive maps to explore event-related congestion scenarios. |
-| [Med India](https://github.com/sudip-005/Med-India) | Healthcare marketplace backend built with Express, TypeScript, and Supabase, with a Streamlit dashboard for testing. |
+<table>
+<tr>
+<td width="50%" valign="top"><h3><a href="https://github.com/sudip-005/PS12">SatFlow-Interp ↗</a></h3><p>Generates intermediate frames for thermal infrared satellite imagery and compares optical-flow and linear interpolation baselines.</p><p><code>Optical Flow</code> <code>NetCDF</code> <code>HDF5</code></p></td>
+<td width="50%" valign="top"><h3><a href="https://github.com/sudip-005/EventPulse-AI">EventPulse AI ↗</a></h3><p>Explores how public events affect traffic with congestion forecasts, interactive maps, and what-if scenarios.</p><p><code>XGBoost</code> <code>DBSCAN</code> <code>Geospatial</code></p></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><h3><a href="https://github.com/sudip-005/Plant-Disease-Detection-CNN-and-YOLO-">Plant Disease Detection ↗</a></h3><p>Classifies plant health and locates signs of disease in images with a binary CNN and YOLOv8n.</p><p><code>PyTorch</code> <code>CNN</code> <code>YOLOv8n</code></p></td>
+<td width="50%" valign="top"><h3><a href="https://github.com/sudip-005/Med-India">Med India ↗</a></h3><p>Implements a healthcare marketplace API and includes a Streamlit dashboard for testing its workflows.</p><p><code>TypeScript</code> <code>Express</code> <code>Supabase</code></p></td>
+</tr>
+</table>
 
-## Explore more projects
+## Project library
 
 <details>
 <summary>Computer vision and data</summary>
@@ -44,8 +60,8 @@ I’m an engineering student in India building machine learning projects, web ap
 
 </details>
 
-## Tools I use
+## Tech stack
 
-- **Machine learning and data** · Python, PyTorch, YOLOv8, OpenCV, scikit-learn, pandas
-- **Web and backend** · React, Three.js, TypeScript, Node.js, Express
-- **Data storage and dashboards** · PostgreSQL, Supabase, Firebase Firestore, Streamlit
+| Machine learning & data | Web & backend | Storage & dashboards |
+| --- | --- | --- |
+| Python · PyTorch · OpenCV · scikit-learn · pandas | React · Three.js · TypeScript · Node.js · Express | PostgreSQL · Supabase · Firebase Firestore · Streamlit |
