@@ -32,6 +32,8 @@
 
 ## Featured projects
 
+Open a question on a public project card to explore an engineering decision and follow it into the source.
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -45,7 +47,11 @@
 <h3><a href="https://github.com/sudip-005/EventPulse-AI">EventPulse-AI</a></h3>
 <p>Groups road delays into hotspots and models how a public event changes congestion.</p>
 <p><img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-15384e?style=flat"> <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-263452?style=flat"> <img alt="Leaflet" src="https://img.shields.io/badge/Leaflet-322c52?style=flat"></p>
-<a href="https://github.com/sudip-005/EventPulse-AI/blob/main/backend/app/geospatial/clustering.py">Read the implementation ↗</a>
+<a href="https://github.com/sudip-005/EventPulse-AI/blob/main/backend/app/geospatial/clustering.py">Follow a road point</a>
+<details><summary>Does every road measurement become part of a hotspot?</summary>
+<p>The clustering code skips points labeled as noise. For each remaining cluster, it calculates a center, a radius and a congestion score. Those values describe different properties: location, extent and severity.</p>
+<a href="https://github.com/sudip-005/EventPulse-AI/blob/main/backend/app/api/v1/simulation.py">Explore the simulation endpoint</a>
+</details>
 </td>
 </tr>
 <tr>
@@ -60,7 +66,11 @@
 <h3><a href="https://github.com/sudip-005/PS12">PS12</a></h3>
 <p>Reconstructs thermal infrared frames between observations and compares optical flow with a linear baseline.</p>
 <p><img alt="OpenCV" src="https://img.shields.io/badge/OpenCV-15384e?style=flat"> <img alt="xarray" src="https://img.shields.io/badge/xarray-263452?style=flat"> <img alt="Streamlit" src="https://img.shields.io/badge/Streamlit-322c52?style=flat"></p>
-<a href="https://github.com/sudip-005/PS12/blob/main/src/satflow/models/baselines.py">Read the implementation ↗</a>
+<a href="https://github.com/sudip-005/PS12/blob/main/src/satflow/models/baselines.py">Compare the two baselines</a>
+<details><summary>What happens when a cloud moves between observations?</summary>
+<p>A linear blend averages the same pixel in both frames. The optical-flow baseline estimates motion in both directions and warps the inputs before blending. To inspect a cloud boundary, compare the predicted and observed gradient magnitudes.</p>
+<a href="https://github.com/sudip-005/PS12/blob/main/src/satflow/eval/metrics.py">Inspect the error metrics</a>
+</details>
 </td>
 </tr>
 <tr>
@@ -69,21 +79,31 @@
 <h3><a href="https://github.com/sudip-005/Med-India">Med-India</a></h3>
 <p>Carries a patient’s cart through checkout, order-item creation and failure handling.</p>
 <p><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-15384e?style=flat"> <img alt="Express" src="https://img.shields.io/badge/Express-263452?style=flat"> <img alt="Supabase" src="https://img.shields.io/badge/Supabase-322c52?style=flat"></p>
-<a href="https://github.com/sudip-005/Med-India/blob/main/backend/src/services/order.service.ts">Read the implementation ↗</a>
+<a href="https://github.com/sudip-005/Med-India/blob/main/backend/src/services/order.service.ts">Trace checkout</a>
+<details><summary>What if the order exists but its line items fail to save?</summary>
+<p>The checkout service attempts to delete the newly created order and then reports the write failure. Follow that branch alongside the successful checkout path.</p>
+<a href="https://github.com/sudip-005/Med-India/blob/main/med_india_postman_collection.json">Browse example requests</a>
+</details>
 </td>
 <td width="50%" valign="top">
 <sub>INTERACTIVE GRAPHICS</sub>
 <h3><a href="https://github.com/sudip-005/Portfolio">Portfolio</a></h3>
 <p>Blends sunlight, moonlight and fog across a Three.js scene with animated wildlife.</p>
 <p><img alt="Three.js" src="https://img.shields.io/badge/Three.js-15384e?style=flat"> <img alt="React Three Fiber" src="https://img.shields.io/badge/React%20Three%20Fiber-263452?style=flat"> <img alt="GSAP" src="https://img.shields.io/badge/GSAP-322c52?style=flat"></p>
-<a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/Scene.tsx">Read the implementation ↗</a>
+<a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/Scene.tsx">Inspect the render loop</a>
+<details><summary>How does the scene change from daylight to moonlight?</summary>
+<p>The render loop blends ambient color and fog as the theme changes. Sun and moon lights each approach a target intensity, letting the transition unfold over several frames.</p>
+<a href="https://github.com/sudip-005/Portfolio/blob/main/src/components/PortfolioUI.tsx">Inspect the scene controls</a>
+</details>
 </td>
 </tr>
 </table>
 
 ## Activity
 
-<img src="./assets/activity.svg" width="100%" alt="Twelve-month contribution summary, daily streaks and a 26-week commit chart">
+<a href="https://github.com/sudip-005#js-yearly-contributions"><img src="./assets/activity.svg" width="100%" alt="Open the interactive contribution calendar on GitHub"></a>
+
+[Explore contributions by day](https://github.com/sudip-005#js-yearly-contributions) · [Browse profile commits](https://github.com/sudip-005/sudip-005/commits/HEAD/)
 
 <details>
 <summary>How to read the chart</summary>
