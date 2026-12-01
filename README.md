@@ -2,7 +2,7 @@
 
 <p align="center"><img width="85%" src="https://readme-typing-svg.demolab.com?font=Fira+Code&amp;size=21&amp;duration=3400&amp;pause=1200&amp;color=36BCF7&amp;center=true&amp;vCenter=true&amp;width=800&amp;lines=Reconstructing+thermal+satellite+frames;Mapping+traffic+hotspots+around+public+events;Building+interactive+3D+scenes+with+React" alt="Satellite frame interpolation, event traffic analysis and interactive 3D graphics"></p>
 
-<p align="center"><a href="#about-me">About me</a> · <a href="#tech-stack">Tech stack</a> · <a href="#predict-the-missing-frame">Try the frame challenge</a> · <a href="#project-guide">Projects</a> · <a href="#activity">Activity</a> · <a href="#connect">Connect</a></p>
+<p align="center"><a href="#about-me">About me</a> · <a href="#tech-stack">Tech stack</a> · <a href="#featured-projects">Projects</a> · <a href="#activity">Activity</a> · <a href="#connect">Connect</a></p>
 
 ## About me
 
@@ -40,28 +40,6 @@ I studied science at Taki House from 2022 to 2024 before starting my B.Tech. My 
 </details>
 
 ## Featured projects
-
-### Predict the missing frame
-
-A bright pixel moves at constant speed from column **2** to column **6** in twenty minutes. In these synthetic frames, the bright pixel has intensity 1 and the background is 0. Which column should be brightest at ten minutes?
-
-<img src="./assets/frame-challenge.svg" width="100%" alt="Seven-column pixel grids. At zero minutes the bright pixel is in column 2. At twenty minutes it is in column 6. The ten-minute frame is hidden.">
-
-<details>
-<summary>Reveal the midpoint and compare two predictions</summary>
-
-**Column 4.** Moving four columns in twenty minutes means moving two in ten. A straight average operates on each column independently, so it leaves two half-bright pixels and a dark center.
-
-| Ten-minute prediction | Column 2 | Column 4 | Column 6 |
-| --- | ---: | ---: | ---: |
-| Straight average of A and B | 0.5 | 0 | 0.5 |
-| Ideal constant-speed motion | 0 | 1 | 0 |
-
-Real clouds change shape as well as position. [Compare the linear and optical-flow implementations in SatFlow](https://github.com/sudip-005/PS12/blob/main/src/satflow/models/baselines.py).
-
-</details>
-
-### Project guide
 
 Open a question on a public project card to explore an engineering decision and follow it into the source.
 
@@ -132,14 +110,18 @@ Open a question on a public project card to explore an engineering decision and 
 
 ## Activity
 
-<a href="https://github.com/sudip-005#js-yearly-contributions"><img src="./assets/activity.svg" width="100%" alt="Open the interactive contribution calendar on GitHub"></a>
+<a href="https://github.com/sudip-005#js-yearly-contributions"><img src="./assets/activity.svg" width="100%" alt="GitHub metrics with a 3D daily contribution calendar, weekday activity, weekly commits and repository languages"></a>
 
 [Explore contributions by day](https://github.com/sudip-005#js-yearly-contributions) · [Browse profile commits](https://github.com/sudip-005/sudip-005/commits/HEAD/)
 
 <details>
-<summary>How to read the chart</summary>
+<summary>What the metrics count</summary>
 
-The four cards use GitHub’s contribution calendar. The line counts commit contributions in 26 consecutive seven-day periods ending today in UTC. The current streak counts consecutive active days through today, and the longest streak covers the displayed twelve months. The chart refreshes twice daily when the scheduled workflow is active.
+The calendar shows one tile per day across the latest 26 calendar weeks. Taller, brighter tiles mark days with more contributions. Weekday totals and streaks use the last twelve months of GitHub contributions. The commit trend uses 26 rolling seven-day periods ending today in UTC.
+
+The hourly histogram samples the latest 50 default-branch commits per public, owned, non-fork repository from the last twelve months and includes only commits attributed to my GitHub account.
+
+Repository and star totals cover public, owned, non-fork repositories. The language breakdown counts each repository once by its primary language. The dashboard refreshes twice daily.
 
 </details>
 

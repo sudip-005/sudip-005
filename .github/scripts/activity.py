@@ -1,5 +1,7 @@
 """Render GitHub contributions and commit activity. Requires Python 3.10+."""
 import argparse
+import base64
+from collections import Counter
 from datetime import date, datetime, time, timedelta, timezone
 from html import escape
 import json
@@ -7,6 +9,8 @@ import math
 import os
 from pathlib import Path
 import re
+from urllib.error import URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 DAY = timedelta(days=1)
@@ -24,6 +28,20 @@ def first_day(end):
 
 def week_starts(end):
     return [end - (181 - 7 * i) * DAY for i in range(26)]
+
+
+def query_user(query, variables, token):
+    request = Request(
+        "https://api.github.com/graphql",
+        data=json.dumps({"query": query, "variables": variables}).encode(),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                 "User-Agent": "github-profile-activity"},
+    )
+    with urlopen(request, timeout=45) as response:
+        payload = json.load(response)
+    if payload.get("errors") or not payload.get("data", {}).get("user"):
+        raise RuntimeError("GitHub did not return complete contribution data. Check token access.")
+    return payload["data"]["user"]
 
 
 def fetch_activity(user, token, now):
@@ -49,17 +67,7 @@ def fetch_activity(user, token, now):
         {weeks}
       }}
     }}"""
-    request = Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": {"user": user}}).encode(),
-        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
-                 "User-Agent": "github-profile-activity"},
-    )
-    with urlopen(request, timeout=45) as response:
-        payload = json.load(response)
-    if payload.get("errors") or not payload.get("data", {}).get("user"):
-        raise RuntimeError("GitHub did not return complete contribution data. Check token access.")
-    result = payload["data"]["user"]
+    result = query_user(query, {"user": user}, token)
     days = {
         date.fromisoformat(d["date"]): d["contributionCount"]
         for w in result["year"]["contributionCalendar"]["weeks"] for d in w["contributionDays"]
@@ -68,74 +76,196 @@ def fetch_activity(user, token, now):
     return days, weekly
 
 
-def render(user, end, days, weekly, preview=False):
+def fetch_profile(user, token, end):
+    query = """query ProfileStats($user:String!, $cursor:String, $since:GitTimestamp!) {
+      user(login:$user) {
+        name createdAt avatarUrl(size:96) followers { totalCount }
+        repositories(first:15, after:$cursor, privacy:PUBLIC, isFork:false,
+                     ownerAffiliations:[OWNER]) {
+          nodes {
+            stargazerCount primaryLanguage { name color }
+            defaultBranchRef { target { ... on Commit {
+              history(first:50, since:$since) {
+                nodes { committedDate author { user { login } } }
+              }
+            } } }
+          }
+          pageInfo { hasNextPage endCursor }
+        }
+      }
+    }"""
+    repos = []
+    cursor = None
+    while True:
+        profile = query_user(query, {"user": user, "cursor": cursor,
+                                     "since": first_day(end).isoformat()+"T00:00:00Z"}, token)
+        page = profile["repositories"]
+        repos.extend(page["nodes"])
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        cursor = page["pageInfo"]["endCursor"]
+    avatar = ""
+    url = profile["avatarUrl"]
+    if urlparse(url).hostname == "avatars.githubusercontent.com":
+        try:
+            with urlopen(url, timeout=8) as resp:
+                data = resp.read(65537)
+                mime = resp.headers.get_content_type()
+                if mime in {"image/png", "image/jpeg", "image/webp"} and len(data) <= 65536:
+                    avatar = f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
+        except (URLError, TimeoutError):
+            pass  # The initials remain visible when the avatar CDN is unavailable.
+    return profile, repos, avatar
+
+
+def label(x, y, value, size=13, color="#aec0d3", weight=400, align="start"):
+    return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
+            f'font-weight="{weight}" text-anchor="{align}">{escape(str(value))}</text>')
+
+
+def panel(x, y, width, height):
+    return (f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" '
+            'fill="#101c29" stroke="#273849"/>')
+
+
+def skyline(end, days):
+    monday = end - (end.weekday() + 25*7)*DAY
+    maximum = max(days.get(monday+i*DAY, 0) for i in range(182))
+    tiles = []
+    for w in range(26):
+        for d in range(7):
+            day = monday + (7*w+d)*DAY
+            if day > end:
+                continue
+            count = days[day]
+            x, y = 136 + w*14 - d*10, 222 + w*2.5 + d*8
+            fraction = math.log1p(count) / math.log1p(max(1, maximum))
+            height = 1 + 51*fraction
+            face = ["#253849", "#246c5d", "#27916f", "#42bd87", "#84efae"][math.ceil(4*fraction)]
+            z = y-height
+            tile = (f'<g><title>{day}: {count} contributions</title>'
+                    f'<path d="M{x-10},{z+8} l14,2.5 v{height} l-14,-2.5z" fill="#235749"/>'
+                    f'<path d="M{x+4},{z+10.5} l10,-8 v{height} l-10,8z" fill="#193e38"/>'
+                    f'<path d="M{x},{z} l14,2.5 -10,8 -14,-2.5z" fill="{face}" '
+                    f'stroke="#101c29" stroke-width=".65"/></g>')
+            # Both week and weekday axes project towards the viewer.
+            tiles.append((w+d, w, tile))
+    return "".join(tile for _, _, tile in sorted(tiles))
+
+
+def render(user, end, days, weekly, profile, repos, avatar, preview=False):
     start = first_day(end)
-    daily = [days[start + i * DAY] for i in range((end - start).days + 1)]
-    if len(weekly) != 26 or any(type(n) is not int or n < 0 for n in daily + weekly):
-        raise ValueError("Incomplete or invalid activity counts")
+    records = [(start+i*DAY, days[start+i*DAY]) for i in range((end-start).days+1)]
+    if len(weekly) != 26 or any(type(n) is not int or n < 0 for n in weekly+[v for _,v in records]):
+        raise ValueError("Invalid activity data")
     current = longest = 0
-    for count in daily:
-        current = current + 1 if count else 0
-        longest = max(current, longest)
-
-    ticks = max(1, math.ceil(max(weekly) / 4))
-    left, right, top, bottom = 54, 807, 148, 254
-    points = [(left + (right-left)*i/25, bottom - value*(bottom-top)/(4*ticks))
-              for i, value in enumerate(weekly)]
-    x, y = points[0]
-    curve = f"M{x:.1f},{y:.1f}"
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        mid = (x0 + x1) / 2
-        curve += f" C{mid:.1f},{y0:.1f} {mid:.1f},{y1:.1f} {x1:.1f},{y1:.1f}"
-
-    def text(x, y, value, size=12, color="#a9bdd3", extra=""):
-        return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" {extra}>'
-                f'{escape(str(value))}</text>')
-
-    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" role="img" aria-labelledby="title desc">
-<title id="title">Contribution summary and weekly commit activity</title>
+    weekdays = [0]*7
+    for day, n in records:
+        current = current+1 if n else 0
+        longest = max(longest, current)
+        weekdays[day.weekday()] += n
+    name = profile.get("name") or user
+    initials = "".join(p[0] for p in name.split()[:2]).upper()
+    total = sum(weekdays)
+    svg = ['''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="920" height="759" viewBox="0 0 920 759" role="img" aria-labelledby="title desc">
+<title id="title">GitHub developer activity</title>
 <defs>
-  <linearGradient id="line"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#36BCF7"/></linearGradient>
-  <linearGradient id="fill" x2="0" y2="1"><stop stop-color="#7c5cff" stop-opacity=".45"/><stop offset="1" stop-color="#36BCF7" stop-opacity=".03"/></linearGradient>
-  <filter id="glow" x="-12%" y="-100%" width="124%" height="300%" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="3"/></filter>
-</defs>
-<style>
-text{font-family:system-ui,Arial,sans-serif}.trace{animation:draw 1.4s ease-out}.area{animation:fade 1.3s ease-out}.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
-@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
-@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
-@media(prefers-reduced-motion:reduce){.trace,.area,.pulse{animation:none}.pulse{opacity:0}}
-</style><rect width="840" height="320" rx="16" fill="#0b1220"/>''']
-    status = "OFFLINE PREVIEW / SAMPLE DATA" if preview else "GITHUB / UTC"
-    svg.extend([f'<desc id="desc">{status}. Weekly commit counts, oldest first: '
-                + ", ".join(map(str, weekly)) + '.</desc>',
-                text(25, 31, "Contribution activity", 20, "#f4f8ff", 'font-weight="650"'),
-                text(811, 29, status, 11, "#62cfff", 'text-anchor="end"')])
-    stats = [("12 months · contributions", sum(daily)), ("26 weeks · contributions", sum(daily[-182:])),
-             ("Current streak", f"{current} days"), ("Longest in 12 months", f"{longest} days")]
-    for i, (label, value) in enumerate(stats):
-        x = 25 + i*200
-        svg.extend([f'<rect x="{x}" y="46" width="190" height="59" rx="9" fill="#172237" stroke="#293950"/>',
-                    text(x+12, 67, label), text(x+12, 93, value, 22, "#f2f5ff")])
-    svg.append(text(left, 131, "Weekly commits", 13, "#c8d8e7"))
-    for i in range(5):
-        y = bottom - i*(bottom-top)/4
-        svg.extend([f'<path d="M{left} {y}H{right}" stroke="#27354a" stroke-dasharray="3 5"/>',
-                    text(left-10, y+4, i*ticks, 11, extra='text-anchor="end"')])
-    for i, start in enumerate(week_starts(end)):
-        if i % 4 == 0:
-            svg.append(text(round(points[i][0]), 275, start.strftime("%d %b"), 11, extra='text-anchor="middle"'))
-    # userSpaceOnUse keeps a horizontal all-zero trace visible.
-    svg[0] = svg[0].replace('id="line"', f'id="line" gradientUnits="userSpaceOnUse" x1="{left}" x2="{right}"')
-    svg.extend([f'<path class="area" d="{curve} V{bottom} H{left} Z" fill="url(#fill)"/>',
-                f'<path d="{curve}" fill="none" stroke="#36BCF7" opacity=".35" stroke-width="5" filter="url(#glow)"/>',
-                f'<path class="trace" pathLength="1" d="{curve}" fill="none" stroke="url(#line)" stroke-width="3"/>'])
-    x, y = points[-1]
-    svg.extend([f'<circle class="pulse" cx="{x}" cy="{y}" r="4" fill="#36BCF7"/>',
-                f'<circle cx="{x}" cy="{y}" r="3.5" fill="#93e2ff"/>',
-                text(25, 302, f"@{user} · updated {end.isoformat()}"),
-                text(812, 302, "26 rolling seven-day periods", 11, extra='text-anchor="end"'), '</svg>'])
-    return "\n".join(svg) + "\n"
-
+<linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#0a1422"/><stop offset="1" stop-color="#10192a"/></linearGradient>
+<linearGradient id="curve" gradientUnits="userSpaceOnUse" x1="343" x2="594"><stop stop-color="#9e85ff"/><stop offset="1" stop-color="#60cee6"/></linearGradient>
+<clipPath id="portrait"><circle cx="58" cy="52" r="28"/></clipPath>
+<style>text{font-family:system-ui,Arial,sans-serif}.line{animation:draw 1.3s ease-out}@keyframes draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.line{animation:none}}</style>
+</defs><rect width="920" height="759" rx="18" fill="url(#bg)"/>''',
+           f'<desc id="desc">{escape(user)}: {total} contributions in twelve months. '
+           f'{sum(weekly)} commits in 26 weeks. {len(repos)} public original repositories.</desc>',
+           '<circle cx="58" cy="52" r="31" fill="#111c29" stroke="#368c7e"/>',
+           '<circle cx="58" cy="52" r="28" fill="#234344"/>',
+           label(58, 59, initials, 18, "#b7f9d1", 700, "middle")]
+    if avatar:
+        svg.append(f'<image x="30" y="24" width="56" height="56" xlink:href="{avatar}" clip-path="url(#portrait)"/>')
+    svg.extend([label(104, 50, name, 24, "#f1f6fb", 700),
+                label(105, 72, f"@{user}  ·  Joined {profile['createdAt'][:4]}")])
+    for x, title, value in [(548, "Public repos", len(repos)), (680, "Followers", profile["followers"]["totalCount"]),
+                             (806, "Stars earned", sum(r["stargazerCount"] for r in repos))]:
+        svg.extend([label(x, 50, value, 25, "#f0f7ff", 650), label(x, 72, title)])
+    svg.extend([panel(20, 101, 536, 258), label(40, 132, "Contribution landscape", 18, "#edfff5", 650),
+                label(40, 153, "Daily contributions · last 26 calendar weeks"), skyline(end, days),
+                label(40, 341, "Fewer", 11)])
+    for i,color in enumerate(["#253849", "#246c5d", "#27916f", "#42bd87", "#84efae"]):
+        svg.append(f'<rect x="{79+i*14}" y="331" width="10" height="10" rx="2" fill="{color}"/>')
+    svg.extend([label(152, 341, "More", 11), label(534, 341, end.strftime("Through %d %b"), 11, align="end"),
+                panel(569, 101, 331, 258), label(590, 132, "Contribution summary", 18, "#edfff5", 650),
+                label(590, 193, f"{total:,}", 46, "#8ceab2", 700), label(590, 215, "contributions in the last 12 months")])
+    for i,(key,val) in enumerate([("Contributions · 26 weeks", sum(n for _,n in records[-182:])),
+                                   ("Current streak", f"{current} days"), ("Longest streak · 12 months", f"{longest} days")]):
+        y = 250+i*40
+        svg.extend([f'<path d="M590 {y-19}h288" stroke="#253647"/>',label(590, y, key),
+                    label(878, y, val, 16, "#e1edf6", 650, "end")])
+    svg.extend([panel(20, 372, 287, 204), label(39, 405, "Activity by weekday", 17, "#edf4fb", 650),
+                label(39, 427, "Contributions · last 12 months", 12)])
+    for i, (tag, value) in enumerate(zip(["M","T","W","T","F","S","S"], weekdays)):
+        x = 54+i*36
+        h = 67*value/max(1,max(weekdays))
+        svg.extend([f'<rect x="{x-8}" y="{534-h:.1f}" width="16" height="{h:.1f}" rx="4" fill="#67d59c"/>',
+                    label(x, round(526-h), value, 11, "#cdeadd", align="middle"),
+                    label(x, 554, tag, 12, align="middle")])
+    svg.extend([panel(318, 372, 281, 204), label(337, 405, "Weekly commits", 17, "#edf4fb", 650),
+                label(337, 427, f"{sum(weekly):,} commits · last 26 weeks", 12)])
+    peak = max(1,max(weekly))
+    for i in range(3):
+        y = 466+i*35
+        svg.append(f'<path d="M360 {y}h218" stroke="#2d4052" stroke-dasharray="3 4"/>')
+    svg.extend([label(354, 470, peak, 10, align="end"), label(354, 539, 0, 10, align="end")])
+    points = [(360+218*i/25,536-70*n/peak) for i,n in enumerate(weekly)]
+    curve = f'M{points[0][0]},{points[0][1]:.1f}'
+    for (x,y),(a,b) in zip(points,points[1:]):
+        mid = (x+a)/2
+        curve += f' C{mid:.1f},{y:.1f} {mid:.1f},{b:.1f} {a:.1f},{b:.1f}'
+    svg.extend([f'<path d="{curve}V536H360Z" fill="#8071d1" opacity=".18"/>',
+                f'<path class="line" d="{curve}" pathLength="1" fill="none" stroke="url(#curve)" stroke-width="2.6"/>',
+                label(338, 558, week_starts(end)[0].strftime("%d %b"), 11),
+                label(579, 558, end.strftime("%d %b"), 11, align="end"),
+                panel(610, 372, 290, 204), label(629, 405, "Repository languages", 17, "#edf4fb", 650),
+                label(629, 427, "Primary language · share of public repos", 12)])
+    lang_counts = Counter((r["primaryLanguage"] or {"name":"Unclassified"})["name"] for r in repos)
+    colors = {r["primaryLanguage"]["name"]: r["primaryLanguage"]["color"] for r in repos if r["primaryLanguage"]}
+    groups = sorted(lang_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    if len(groups)>4:
+        groups = groups[:3]+[("Other",sum(n for _,n in groups[3:]))]
+    x = 630
+    for i,(lang,count) in enumerate(groups):
+        color = colors.get(lang) or "#8e9fb1"
+        pct = 100*count/len(repos)
+        width = 249*pct/100
+        y = 475+i*23
+        svg.extend([f'<rect x="{x:.1f}" y="442" width="{width:.1f}" height="8" fill="{color}"/>',
+                    f'<circle cx="634" cy="{y-4}" r="4" fill="{color}"/>',
+                    label(647, y, lang), label(879, y, f"{count} · {pct:.0f}%", 12, align="end")])
+        x += width
+    if not repos:
+        svg.append(label(629, 490, "No public original repositories"))
+    hours = [0]*24
+    for repo in repos:
+        target = (repo.get("defaultBranchRef") or {}).get("target", {})
+        for commit in target.get("history", {}).get("nodes", []):
+            author = (commit.get("author") or {}).get("user") or {}
+            if author.get("login", "").casefold() == user.casefold():
+                stamp = datetime.fromisoformat(commit["committedDate"].replace("Z", "+00:00"))
+                hours[stamp.astimezone(timezone.utc).hour] += 1
+    svg.extend([panel(20, 589, 880, 130), label(40, 620, "Commit time of day", 17, "#edf4fb", 650),
+                label(878, 620, f"{sum(hours)} authored commits in sample · UTC", 12, align="end")])
+    for hour, count in enumerate(hours):
+        x = 58+hour*34.8
+        h = 42*count/max(1,max(hours))
+        svg.append(f'<rect x="{x-8:.1f}" y="{685-h:.1f}" width="16" height="{max(1,h):.1f}" '
+                   f'rx="2" fill="{("#64cda0" if count else "#3a4d5d")}"><title>{hour:02}:00 UTC: '
+                   f'{count} commits</title></rect>')
+        if count:
+            svg.append(label(round(x), round(681-h), count, 10, align="middle"))
+        if hour % 3 == 0 or hour == 23:
+            svg.append(label(round(x), 705, f"{hour:02}:00", 10, align="middle"))
+    svg.extend([label(24, 744, f"@{user} · updated {end.isoformat()} UTC", 12),
+                label(897, 744, "SAMPLE DATA" if preview else "GitHub activity", 12, "#80dbaa", align="end"),"</svg>"])
+    return "\n".join(svg)+"\n"
 
 def main():
     parser = argparse.ArgumentParser()
@@ -156,9 +286,14 @@ def main():
             commits[d] = 0 if i % 9 < 3 else int((1 + math.sin(i/12))*4)
             days[d] = commits[d] + int(i % 5 == 0)
         weekly = [sum(commits[d+j*DAY] for j in range(7)) for d in week_starts(end)]
+        profile = {"name": "Profile preview", "createdAt": "2024", "followers": {"totalCount": 0}}
+        repos = [{"stargazerCount": 0,"primaryLanguage": {"name": name,"color": color}}
+                 for name,color in [("Python","#3572a5"),("Python","#3572a5"),("TypeScript","#3178c6")]]
+        avatar = ""
     else:
+        profile, repos, avatar = fetch_profile(user, os.environ["GH_TOKEN"], end)
         days, weekly = fetch_activity(user, os.environ["GH_TOKEN"], now)
-    svg = render(user, end, days, weekly, bool(args.preview))
+    svg = render(user, end, days, weekly, profile, repos, avatar, bool(args.preview))
     out = ROOT / "assets/activity.svg"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(svg.encode("utf-8"))
