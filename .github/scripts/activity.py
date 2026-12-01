@@ -123,6 +123,10 @@ def label(x, y, value, size=13, color="#aec0d3", weight=400, align="start"):
             f'font-weight="{weight}" text-anchor="{align}">{escape(str(value))}</text>')
 
 
+def day_count(count):
+    return f"{count} day" if count == 1 else f"{count} days"
+
+
 def panel(x, y, width, height):
     return (f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="14" '
             'fill="#101c29" stroke="#273849"/>')
@@ -196,7 +200,7 @@ def render(user, end, days, weekly, profile, repos, avatar, preview=False):
                 panel(569, 101, 331, 258), label(590, 132, "Contribution summary", 18, "#edfff5", 650),
                 label(590, 193, f"{total:,}", 46, "#8ceab2", 700), label(590, 215, "contributions in the last 12 months")])
     for i,(key,val) in enumerate([("Contributions · 26 weeks", sum(n for _,n in records[-182:])),
-                                   ("Current streak", f"{current} days"), ("Longest streak · 12 months", f"{longest} days")]):
+                                   ("Current streak", day_count(current)), ("Longest streak · 12 months", day_count(longest))]):
         y = 250+i*40
         svg.extend([f'<path d="M590 {y-19}h288" stroke="#253647"/>',label(590, y, key),
                     label(878, y, val, 16, "#e1edf6", 650, "end")])
