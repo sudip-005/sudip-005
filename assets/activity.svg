@@ -101,7 +101,7 @@
 <text x="879" y="544" font-size="12" fill="#aec0d3" font-weight="400" text-anchor="end">5 · 33%</text>
 <rect x="20" y="589" width="880" height="130" rx="14" fill="#101c29" stroke="#273849"/>
 <text x="40" y="620" font-size="17" fill="#edf4fb" font-weight="650" text-anchor="start">Commit time of day</text>
-<text x="878" y="620" font-size="12" fill="#aec0d3" font-weight="400" text-anchor="end">225 authored commits in sample · UTC</text>
+<text x="878" y="620" font-size="12" fill="#aec0d3" font-weight="400" text-anchor="end">224 authored commits in sample · UTC</text>
 <rect x="50.0" y="685.0" width="16" height="1.0" rx="2" fill="#3a4d5d"><title>00:00 UTC: 0 commits</title></rect>
 <text x="58" y="705" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">00:00</text>
 <rect x="84.8" y="685.0" width="16" height="1.0" rx="2" fill="#3a4d5d"><title>01:00 UTC: 0 commits</title></rect>
@@ -115,8 +115,8 @@
 <rect x="258.8" y="678.0" width="16" height="7.0" rx="2" fill="#64cda0"><title>06:00 UTC: 8 commits</title></rect>
 <text x="267" y="674" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">8</text>
 <text x="267" y="705" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">06:00</text>
-<rect x="293.6" y="678.0" width="16" height="7.0" rx="2" fill="#64cda0"><title>07:00 UTC: 8 commits</title></rect>
-<text x="302" y="674" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">8</text>
+<rect x="293.6" y="678.9" width="16" height="6.1" rx="2" fill="#64cda0"><title>07:00 UTC: 7 commits</title></rect>
+<text x="302" y="675" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">7</text>
 <rect x="328.4" y="681.5" width="16" height="3.5" rx="2" fill="#64cda0"><title>08:00 UTC: 4 commits</title></rect>
 <text x="336" y="678" font-size="10" fill="#aec0d3" font-weight="400" text-anchor="middle">4</text>
 <rect x="363.2" y="684.1" width="16" height="1.0" rx="2" fill="#64cda0"><title>09:00 UTC: 1 commits</title></rect>
